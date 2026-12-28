@@ -1,0 +1,4 @@
+websockets>=15
+ccxt>=4.5.56
+requests
+cryptography

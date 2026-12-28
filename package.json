@@ -1,0 +1,47 @@
+{
+  "name": "ticklisting",
+  "version": "0.1.0",
+  "description": "Client for TickListing: live exchange listing and delisting signals over WebSocket, and the public archive API.",
+  "keywords": [
+    "crypto",
+    "listing",
+    "delisting",
+    "exchange",
+    "websocket",
+    "signals",
+    "ticklisting"
+  ],
+  "homepage": "https://ticklisting.com/developers/",
+  "license": "MIT",
+  "author": "TickListing",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "CLIENT.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ticklisting/ticklisting.git"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.examples.json"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "~6.0.3"
+  }
+}
