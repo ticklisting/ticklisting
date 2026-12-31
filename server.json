@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.ticklisting/listings",
   "title": "TickListing: exchange listings",
-  "description": "Crypto listings and delistings on 7 exchanges since 2017, with the price move after most of them.",
-  "version": "1.3.1",
+  "description": "Detects crypto listings and trades them for you, server included; free alerts. This MCP: the archive",
+  "version": "1.4.0",
   "websiteUrl": "https://ticklisting.com/answers/exchange-listing-api-mcp/",
   "icons": [{ "src": "https://ticklisting.com/icon-512.png", "mimeType": "image/png", "sizes": ["512x512"] }],
   "remotes": [{ "type": "streamable-http", "url": "https://ticklisting.com/mcp" }]
