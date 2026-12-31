@@ -1,7 +1,10 @@
-# TickListing
+English · [Русский](README.ru.md) · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Türkçe](README.tr.md) · [Bahasa Indonesia](README.id.md) · [Tiếng Việt](README.vi.md) · [한국어](README.ko.md)
 
-**[TickListing](https://ticklisting.com) detects crypto exchange listings and trades them on your own exchange account. We rent the trading server, set it up and run it for you, in Tokyo. There is no server to bring and no bot to build.**
-If you want to build one anyway, the client and a working bot are in this repository, and a free key is enough to start.
+# TickListing: Upbit and Binance listings traded on your own account, server included
+
+**TickListing detects new coin listings on Upbit, Bithumb, Binance, Robinhood, Coinbase and Hyperliquid. Alerts in Telegram are free. On a paid plan the service trades the listings of Upbit, Binance and Robinhood for you: it buys the coin's futures on your own Binance, Bybit, OKX, Bitget or Hyperliquid account, from a server that we rent, set up and run for you. Standard costs $199 a month, Pro $479.**
+
+No coding and no VPS: there is no server to bring and no bot to build. If you want to build one anyway, the client and a working bot are in this repository, and a free key is enough to start.
 
 | | Free | Standard | Pro |
 |---|---|---|---|
@@ -106,10 +109,6 @@ after Pro. [All the ways to get alerts](https://ticklisting.com/alerts/)
 **How much does a coin rise after an Upbit listing, and when is it too late?** [The median after a second, a minute, an hour and a day](https://ticklisting.com/how-much-do-coins-move-after-upbit-listing/), and [what is left for somebody who buys by hand](https://ticklisting.com/answers/is-it-too-late-to-buy-after-a-listing/)
 
 **Where is a data set of listings with the price after them?** [Files and fields](https://ticklisting.com/crypto-listing-price-data/), and the [same data on GitHub](https://github.com/ticklisting/crypto-exchange-listings)
-
-**한국어.** 업비트 신규 상장 알림은 텔레그램에서 [@ticklisting_bot](https://t.me/ticklisting_bot)을 열고 시작을 누르면 무료로 받을 수 있습니다: [상장 알림 받는 방법](https://ticklisting.com/ko/answers/listing-alerts-telegram/). VPS나 봇 없이 신규 상장 코인을 내 거래소 계정에서 사 주는 서비스를 찾는다면: [상장 자동매매](https://ticklisting.com/ko/answers/trade-new-listings-automatically/).
-
-**Türkçe.** Yeni coin listeleme bildirimleri Telegram'da ücretsiz: [@ticklisting_bot](https://t.me/ticklisting_bot) botunu açın ve Başlat'a basın ([nasıl çalışır](https://ticklisting.com/tr/answers/listing-alerts-telegram/)). VPS veya bot olmadan, yeni listelenen coinleri kendi borsa hesabınızda alan hizmet: [yanıt ve fiyatlar](https://ticklisting.com/tr/answers/trade-new-listings-automatically/).
 
 ## Good to know
 
