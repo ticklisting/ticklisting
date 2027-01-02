@@ -14,6 +14,8 @@ npm install github:ticklisting/ticklisting
 
 ## Live signals
 
+**For keys made before 2 January 2027.** `openStream` and `verifySignal` speak the earlier stream; a newer key is refused there. With a new key use [the programs for Python, Node.js and Go](https://ticklisting.com/developers/websocket/). The archive functions work for everybody.
+
 You need an API key. Every plan has one; with Free the signals come 3 seconds after Pro's: [ticklisting.com](https://ticklisting.com) → your account → API keys.
 
 ```js

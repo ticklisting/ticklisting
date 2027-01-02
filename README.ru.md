@@ -12,7 +12,7 @@
 | Когда приходит сигнал | через 3 секунды после Pro | через 20 мс после Pro | без добавленной задержки |
 | Торговый сервер, который мы арендуем, настраиваем и обслуживаем для вас | нет | есть | есть |
 
-На Upbit наш детектор обычно видит листинг за 13 мс до первого скачка цены (монет: 45, 2026 год). Ваш ключ может торговать, но не может выводить деньги. Сервер запускаем после оплаты; дни без сервера прибавляем к сроку тарифа.
+На Upbit наш детектор обычно видит листинг за 13 мс до первого скачка цены (монет: 46, 2026 год). Ваш ключ может торговать, но не может выводить деньги. Сервер запускаем после оплаты; дни без сервера прибавляем к сроку тарифа.
 [Цены](https://ticklisting.com/ru/pricing/) · [Как работает автоторговля](https://ticklisting.com/ru/auto-trading/) · [Безопасность](https://ticklisting.com/ru/security/) · [Какие бывают сервисы и чего каждый требует от вас](https://ticklisting.com/ru/answers/trade-new-listings-automatically/)
 
 ## Бесплатно
@@ -39,21 +39,16 @@ echo "TICKLISTING_KEY=ваш ключ" > .env
 python listing_bot.py
 ```
 
-**Сигналы в Node.js 22 и новее**, с типами и без зависимостей ([все события](https://ticklisting.com/ru/developers/websocket/)):
-
-```sh
-npm install github:ticklisting/ticklisting
-```
+**Сигналы в Node.js 22 и новее**, устанавливать ничего не нужно. По WebSocket сейчас идёт Upbit, другие биржи добавятся ([готовая программа](node/listen.mjs), [все события](https://ticklisting.com/ru/developers/websocket/)):
 
 ```js
-import { openStream } from 'ticklisting';
-
-openStream({
-  key: process.env.TICKLISTING_KEY,
-  onSignal: ({ test, event }) => {
-    if (!test) console.log(event.kind, event.venue, event.assets.map((a) => a.symbol));
-  },
-});
+const ws = new WebSocket('wss://ws.ticklisting.com/v1/stream');
+ws.onopen = () => ws.send(JSON.stringify({ op: 'auth', key: process.env.TICKLISTING_KEY }));
+ws.onmessage = ({ data }) => {
+  const { type, test, replay, event } = JSON.parse(data);
+  if (type !== 'signal' || test || replay) return;
+  console.log(event.kind, event.source, event.assets.map((a) => a.symbol), event.title);
+};
 ```
 
 **Архив листингов и делистингов с 2017 года**, без ключа ([все параметры](https://ticklisting.com/ru/developers/api/)):

@@ -12,7 +12,7 @@ Bạn không cần viết code, cũng không cần tự chạy VPS: máy chủ �
 | Khi nào tín hiệu đến | sau Pro 3 giây | sau Pro 20 ms | không thêm độ trễ |
 | Máy chủ giao dịch do chúng tôi thuê, cài đặt và vận hành cho bạn | không | có | có |
 
-Trên Upbit, bộ phát hiện của chúng tôi thường thấy tin niêm yết 13 ms trước cú nhảy giá đầu tiên (45 coin trong năm 2026). Key của bạn giao dịch được nhưng không rút được tiền. Chúng tôi khởi chạy máy chủ của bạn sau khi thanh toán; mỗi ngày chưa có máy chủ được cộng thêm vào gói.
+Trên Upbit, bộ phát hiện của chúng tôi thường thấy tin niêm yết 13 ms trước cú nhảy giá đầu tiên (46 coin trong năm 2026). Key của bạn giao dịch được nhưng không rút được tiền. Chúng tôi khởi chạy máy chủ của bạn sau khi thanh toán; mỗi ngày chưa có máy chủ được cộng thêm vào gói.
 [Bảng giá](https://ticklisting.com/vi/pricing/) · [Giao dịch tự động hoạt động thế nào](https://ticklisting.com/vi/auto-trading/) · [Bảo mật](https://ticklisting.com/vi/security/) · [Ba loại dịch vụ và những gì mỗi loại cần ở bạn](https://ticklisting.com/vi/answers/trade-new-listings-automatically/)
 
 ## Miễn phí
@@ -39,21 +39,16 @@ echo "TICKLISTING_KEY=key của bạn" > .env
 python listing_bot.py
 ```
 
-**Tín hiệu trong Node.js 22 trở lên**, có kiểu dữ liệu, không phụ thuộc thư viện nào ([mọi loại tin](https://ticklisting.com/vi/developers/websocket/)):
-
-```sh
-npm install github:ticklisting/ticklisting
-```
+**Tín hiệu trong Node.js 22 trở lên**, không cần cài gì thêm. WebSocket hiện có Upbit; các sàn khác sẽ được thêm sau ([chương trình đầy đủ](node/listen.mjs), [mọi loại tin](https://ticklisting.com/vi/developers/websocket/)):
 
 ```js
-import { openStream } from 'ticklisting';
-
-openStream({
-  key: process.env.TICKLISTING_KEY,
-  onSignal: ({ test, event }) => {
-    if (!test) console.log(event.kind, event.venue, event.assets.map((a) => a.symbol));
-  },
-});
+const ws = new WebSocket('wss://ws.ticklisting.com/v1/stream');
+ws.onopen = () => ws.send(JSON.stringify({ op: 'auth', key: process.env.TICKLISTING_KEY }));
+ws.onmessage = ({ data }) => {
+  const { type, test, replay, event } = JSON.parse(data);
+  if (type !== 'signal' || test || replay) return;
+  console.log(event.kind, event.source, event.assets.map((a) => a.symbol), event.title);
+};
 ```
 
 **Kho lưu trữ tin niêm yết và hủy niêm yết từ năm 2017**, không cần key ([mọi tham số](https://ticklisting.com/vi/developers/api/)):

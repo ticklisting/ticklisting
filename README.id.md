@@ -12,7 +12,7 @@ Anda tidak perlu menulis kode atau menjalankan VPS sendiri: server sudah termasu
 | Kapan sinyal tiba | 3 detik setelah Pro | 20 ms setelah Pro | tanpa jeda tambahan |
 | Server trading yang kami sewa, siapkan, dan jalankan untuk Anda | tidak ada | ada | ada |
 
-Di Upbit, detektor kami biasanya melihat listing 13 ms sebelum harga koin melonjak pertama kali (45 koin pada 2026). Key Anda bisa dipakai untuk trading, tetapi tidak bisa untuk menarik dana. Server Anda kami jalankan setelah pembayaran; setiap hari tanpa server kami tambahkan ke paket Anda.
+Di Upbit, detektor kami biasanya melihat listing 13 ms sebelum harga koin melonjak pertama kali (46 koin pada 2026). Key Anda bisa dipakai untuk trading, tetapi tidak bisa untuk menarik dana. Server Anda kami jalankan setelah pembayaran; setiap hari tanpa server kami tambahkan ke paket Anda.
 [Harga](https://ticklisting.com/id/pricing/) · [Cara kerja auto-trading](https://ticklisting.com/id/auto-trading/) · [Keamanan](https://ticklisting.com/id/security/) · [Tiga jenis layanan dan yang dibutuhkan masing-masing dari Anda](https://ticklisting.com/id/answers/trade-new-listings-automatically/)
 
 ## Gratis
@@ -39,21 +39,16 @@ echo "TICKLISTING_KEY=key Anda" > .env
 python listing_bot.py
 ```
 
-**Sinyal di Node.js 22 atau lebih baru**, bertipe dan tanpa dependensi ([semua pesan](https://ticklisting.com/id/developers/websocket/)):
-
-```sh
-npm install github:ticklisting/ticklisting
-```
+**Sinyal di Node.js 22 atau lebih baru**, tanpa memasang apa pun. WebSocket sekarang mengirim data Upbit; exchange lain menyusul ([program lengkap](node/listen.mjs), [semua pesan](https://ticklisting.com/id/developers/websocket/)):
 
 ```js
-import { openStream } from 'ticklisting';
-
-openStream({
-  key: process.env.TICKLISTING_KEY,
-  onSignal: ({ test, event }) => {
-    if (!test) console.log(event.kind, event.venue, event.assets.map((a) => a.symbol));
-  },
-});
+const ws = new WebSocket('wss://ws.ticklisting.com/v1/stream');
+ws.onopen = () => ws.send(JSON.stringify({ op: 'auth', key: process.env.TICKLISTING_KEY }));
+ws.onmessage = ({ data }) => {
+  const { type, test, replay, event } = JSON.parse(data);
+  if (type !== 'signal' || test || replay) return;
+  console.log(event.kind, event.source, event.assets.map((a) => a.symbol), event.title);
+};
 ```
 
 **Arsip listing dan delisting sejak 2017**, tanpa key ([semua parameter](https://ticklisting.com/id/developers/api/)):

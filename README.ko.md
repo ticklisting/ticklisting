@@ -4,7 +4,7 @@
 
 **TickListing은 업비트, 빗썸, 바이낸스, 로빈후드, 코인베이스, 하이퍼리퀴드의 신규 상장을 감지해 알려 드립니다. 텔레그램 알림은 무료입니다. 사이트에서 상장 목록을 볼 수 있고, 2017년 이후의 상장·상장폐지 기록과 공지 후 가격 변동은 API와 MCP 서버로 키 없이 이용할 수 있습니다.**
 
-업비트에서 저희 감지기는 보통 가격이 처음 급등하기 13ms 전에 상장 공지를 포착합니다(2026년 코인 45개).
+업비트에서 저희 감지기는 보통 가격이 처음 급등하기 13ms 전에 상장 공지를 포착합니다(2026년 코인 46개).
 
 ## 무료 상장 알림
 
@@ -31,21 +31,16 @@ claude mcp add --transport http ticklisting https://ticklisting.com/mcp
 curl "https://ticklisting.com/api/v1/announcements?venue=upbit&kind=listing&limit=5"
 ```
 
-**Node.js 22 이상에서 실시간 상장 소식 받기.** 타입이 포함되어 있고 의존성이 없습니다. 무료 키는 [ticklisting.com](https://ticklisting.com/ko/) 계정의 API 키 메뉴에서 만들 수 있습니다([모든 메시지](https://ticklisting.com/ko/developers/websocket/)):
-
-```sh
-npm install github:ticklisting/ticklisting
-```
+**Node.js 22 이상에서 실시간 상장 소식 받기.** 따로 설치할 것이 없습니다. WebSocket은 지금 업비트 공지를 전달하며, 다른 거래소는 차례로 추가됩니다([전체 프로그램](node/listen.mjs)). 무료 키는 [ticklisting.com](https://ticklisting.com/ko/) 계정의 API 키 메뉴에서 만들 수 있습니다([모든 메시지](https://ticklisting.com/ko/developers/websocket/)):
 
 ```js
-import { openStream } from 'ticklisting';
-
-openStream({
-  key: process.env.TICKLISTING_KEY,
-  onSignal: ({ test, event }) => {
-    if (!test) console.log(event.kind, event.venue, event.assets.map((a) => a.symbol));
-  },
-});
+const ws = new WebSocket('wss://ws.ticklisting.com/v1/stream');
+ws.onopen = () => ws.send(JSON.stringify({ op: 'auth', key: process.env.TICKLISTING_KEY }));
+ws.onmessage = ({ data }) => {
+  const { type, test, replay, event } = JSON.parse(data);
+  if (type !== 'signal' || test || replay) return;
+  console.log(event.kind, event.source, event.assets.map((a) => a.symbol), event.title);
+};
 ```
 
 ## TickListing이 할 수 없는 일

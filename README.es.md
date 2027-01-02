@@ -12,7 +12,7 @@ No necesitas programar ni tener un VPS: el servidor va incluido en el plan.
 | Cuándo llega la señal | 3 segundos después de Pro | 20 ms después de Pro | sin retraso añadido |
 | Servidor de trading que alquilamos, configuramos y gestionamos para ti | no | sí | sí |
 
-En Upbit, nuestro detector suele ver un listado 13 ms antes del primer salto del precio (45 monedas en 2026). Tu clave puede operar, pero no retirar. Ponemos en marcha tu servidor tras el pago y sumamos a tu plan cada día sin él.
+En Upbit, nuestro detector suele ver un listado 13 ms antes del primer salto del precio (46 monedas en 2026). Tu clave puede operar, pero no retirar. Ponemos en marcha tu servidor tras el pago y sumamos a tu plan cada día sin él.
 [Precios](https://ticklisting.com/es/pricing/) · [Cómo funciona el trading automático](https://ticklisting.com/es/auto-trading/) · [Seguridad](https://ticklisting.com/es/security/) · [Los tres tipos de servicio y lo que cada uno te pide](https://ticklisting.com/es/answers/trade-new-listings-automatically/)
 
 ## Gratis
@@ -39,21 +39,16 @@ echo "TICKLISTING_KEY=tu clave" > .env
 python listing_bot.py
 ```
 
-**Las señales en Node.js 22 o posterior**, con tipos y sin dependencias ([todos los mensajes](https://ticklisting.com/es/developers/websocket/)):
-
-```sh
-npm install github:ticklisting/ticklisting
-```
+**Las señales en Node.js 22 o posterior**, sin instalar nada. El WebSocket transmite ahora Upbit; los demás exchanges vendrán después ([programa completo](node/listen.mjs), [todos los mensajes](https://ticklisting.com/es/developers/websocket/)):
 
 ```js
-import { openStream } from 'ticklisting';
-
-openStream({
-  key: process.env.TICKLISTING_KEY,
-  onSignal: ({ test, event }) => {
-    if (!test) console.log(event.kind, event.venue, event.assets.map((a) => a.symbol));
-  },
-});
+const ws = new WebSocket('wss://ws.ticklisting.com/v1/stream');
+ws.onopen = () => ws.send(JSON.stringify({ op: 'auth', key: process.env.TICKLISTING_KEY }));
+ws.onmessage = ({ data }) => {
+  const { type, test, replay, event } = JSON.parse(data);
+  if (type !== 'signal' || test || replay) return;
+  console.log(event.kind, event.source, event.assets.map((a) => a.symbol), event.title);
+};
 ```
 
 **El archivo de listados y deslistados desde 2017**, sin clave ([todos los parámetros](https://ticklisting.com/es/developers/api/)):

@@ -12,7 +12,7 @@ Kod yazmanız da kendi VPS’inizi çalıştırmanız da gerekmez: sunucu plana 
 | Sinyal ne zaman gelir | Pro’dan 3 saniye sonra | Pro’dan 20 ms sonra | eklenen gecikme yok |
 | Sizin için kiralayıp kurduğumuz ve işlettiğimiz işlem sunucusu | yok | var | var |
 
-Upbit’te dedektörümüz bir listelemeyi genellikle fiyatın ilk sıçramasından 13 ms önce görür (2026’da 45 coin). Anahtarınız işlem yapabilir ama para çekemez. Sunucunuzu ödemeden sonra başlatırız; sunucusuz geçen her günü planınıza ekleriz.
+Upbit’te dedektörümüz bir listelemeyi genellikle fiyatın ilk sıçramasından 13 ms önce görür (2026’da 46 coin). Anahtarınız işlem yapabilir ama para çekemez. Sunucunuzu ödemeden sonra başlatırız; sunucusuz geçen her günü planınıza ekleriz.
 [Fiyatlar](https://ticklisting.com/tr/pricing/) · [Otomatik işlem nasıl çalışır](https://ticklisting.com/tr/auto-trading/) · [Güvenlik](https://ticklisting.com/tr/security/) · [Üç hizmet türü ve her birinin sizden istedikleri](https://ticklisting.com/tr/answers/trade-new-listings-automatically/)
 
 ## Ücretsiz
@@ -39,21 +39,16 @@ echo "TICKLISTING_KEY=anahtarınız" > .env
 python listing_bot.py
 ```
 
-**Node.js 22 ve üzerinde sinyaller**, tipli ve bağımlılıksız ([tüm mesajlar](https://ticklisting.com/tr/developers/websocket/)):
-
-```sh
-npm install github:ticklisting/ticklisting
-```
+**Node.js 22 ve üzerinde sinyaller**, hiçbir şey kurmadan. WebSocket şu anda Upbit duyurularını iletiyor; diğer borsalar sonra eklenecek ([programın tamamı](node/listen.mjs), [tüm mesajlar](https://ticklisting.com/tr/developers/websocket/)):
 
 ```js
-import { openStream } from 'ticklisting';
-
-openStream({
-  key: process.env.TICKLISTING_KEY,
-  onSignal: ({ test, event }) => {
-    if (!test) console.log(event.kind, event.venue, event.assets.map((a) => a.symbol));
-  },
-});
+const ws = new WebSocket('wss://ws.ticklisting.com/v1/stream');
+ws.onopen = () => ws.send(JSON.stringify({ op: 'auth', key: process.env.TICKLISTING_KEY }));
+ws.onmessage = ({ data }) => {
+  const { type, test, replay, event } = JSON.parse(data);
+  if (type !== 'signal' || test || replay) return;
+  console.log(event.kind, event.source, event.assets.map((a) => a.symbol), event.title);
+};
 ```
 
 **2017’den bu yana listeleme ve listeden çıkarma arşivi**, anahtarsız ([tüm parametreler](https://ticklisting.com/tr/developers/api/)):

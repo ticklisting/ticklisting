@@ -12,7 +12,7 @@
 | 信号到达时间 | 比 Pro 晚 3 秒 | 比 Pro 晚 20 毫秒 | 不加延迟 |
 | 由我们租用、配置并为你运行的交易服务器 | 无 | 有 | 有 |
 
-在 Upbit 上，我们的检测器通常在币价首次跳涨前 13 毫秒看到上币公告（2026 年 45 个币）。你的密钥可以交易，但无法提币。付款后我们为你启动服务器；就绪之前每等待一天，套餐就增加一天。
+在 Upbit 上，我们的检测器通常在币价首次跳涨前 13 毫秒看到上币公告（2026 年 46 个币）。你的密钥可以交易，但无法提币。付款后我们为你启动服务器；就绪之前每等待一天，套餐就增加一天。
 [价格](https://ticklisting.com/zh/pricing/) · [自动交易如何运作](https://ticklisting.com/zh/auto-trading/) · [安全](https://ticklisting.com/zh/security/) · [三类服务，以及各自需要你准备什么](https://ticklisting.com/zh/answers/trade-new-listings-automatically/)
 
 ## 免费使用
@@ -39,21 +39,16 @@ echo "TICKLISTING_KEY=你的密钥" > .env
 python listing_bot.py
 ```
 
-**在 Node.js 22 或更高版本中接收信号**，自带类型定义，无依赖（[全部消息](https://ticklisting.com/zh/developers/websocket/)）：
-
-```sh
-npm install github:ticklisting/ticklisting
-```
+**在 Node.js 22 或更高版本中接收信号**，无需安装任何东西。WebSocket 目前提供 Upbit 的消息，其他交易所会陆续加入（[完整程序](node/listen.mjs)，[全部消息](https://ticklisting.com/zh/developers/websocket/)）：
 
 ```js
-import { openStream } from 'ticklisting';
-
-openStream({
-  key: process.env.TICKLISTING_KEY,
-  onSignal: ({ test, event }) => {
-    if (!test) console.log(event.kind, event.venue, event.assets.map((a) => a.symbol));
-  },
-});
+const ws = new WebSocket('wss://ws.ticklisting.com/v1/stream');
+ws.onopen = () => ws.send(JSON.stringify({ op: 'auth', key: process.env.TICKLISTING_KEY }));
+ws.onmessage = ({ data }) => {
+  const { type, test, replay, event } = JSON.parse(data);
+  if (type !== 'signal' || test || replay) return;
+  console.log(event.kind, event.source, event.assets.map((a) => a.symbol), event.title);
+};
 ```
 
 **2017 年以来的上币和下架档案**，无需密钥（[全部参数](https://ticklisting.com/zh/developers/api/)）：

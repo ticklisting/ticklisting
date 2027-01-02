@@ -13,7 +13,7 @@ No coding and no VPS: there is no server to bring and no bot to build. If you wa
 | Where they arrive | website, Telegram, API | website, Telegram, API | website, Telegram, API |
 | A trading server, rented, set up and run by us for you alone | no | yes | yes |
 
-- **Live signals from** Upbit, Bithumb, Binance, Robinhood, Coinbase and Hyperliquid.
+- **Live signals from** Upbit, Bithumb, Binance, Robinhood, Coinbase and Hyperliquid on the website and in Telegram; over the API Upbit now, the others follow.
 - **The server trades** listings of Upbit, Binance and Robinhood on your account at Binance, Bybit, OKX, Bitget or Hyperliquid. It is started after the payment.
 - **Your key** can trade and can't withdraw. It works only from the address of the server we run for you (Hyperliquid has no such lock). Your money stays on your exchange.
 - Paid in USDT or USDC. [All prices](https://ticklisting.com/pricing/) · [How the auto-trading works](https://ticklisting.com/auto-trading/) · [Security](https://ticklisting.com/security/)
@@ -40,32 +40,27 @@ echo "TICKLISTING_KEY=your key" > .env
 python listing_bot.py
 ```
 
-The key is on [ticklisting.com](https://ticklisting.com) in your account under API keys. A free one gets every listing we detect, 3 seconds after Pro, and needs exactly one IP address. Windows, every
+The key is on [ticklisting.com](https://ticklisting.com) in your account under API keys. A free one gets every signal of the stream, 3 seconds after Pro, and needs exactly one IP address. Windows, every
 number, and what this program does not do: [listing-bot-python](https://github.com/ticklisting/listing-bot-python).
 
-## Live signals in TypeScript or JavaScript
+## Live signals in Node.js
 
-```sh
-npm install github:ticklisting/ticklisting
-```
+The WebSocket carries Upbit now; the other exchanges follow. In Node.js 22 or newer there is nothing to install:
 
 ```js
-import { openStream } from 'ticklisting';
-
-const stream = openStream({
-  key: process.env.TICKLISTING_KEY,
-  onReady: ({ tier }) => console.log('connected, plan:', tier),
-  onSignal: (signal) => {
-    if (signal.test) return; // a test, not an announcement
-    const { kind, venue, title, assets } = signal.event;
-    console.log(kind, venue, assets.map((a) => a.symbol), title);
-  },
-  onStop: (code) => console.error('the stream ended:', code),
-});
+const ws = new WebSocket('wss://ws.ticklisting.com/v1/stream');
+ws.onopen = () => ws.send(JSON.stringify({ op: 'auth', key: process.env.TICKLISTING_KEY }));
+ws.onmessage = ({ data }) => {
+  const { type, test, replay, event } = JSON.parse(data);
+  if (type !== 'signal' || test || replay) return; // a test, or old news after a break
+  console.log(event.kind, event.source, event.assets.map((a) => a.symbol), event.title);
+};
 ```
 
-Node.js 22 or newer, typed, no dependencies. It connects again by itself, asks for what it missed and never hands you old news as new. Keep the key on a server: in a web page
-everybody can read it. Every handler and the check that a signal is really ours: [CLIENT.md](CLIENT.md). A whole file to run: [`typescript/listen.ts`](typescript/listen.ts).
+[`node/listen.mjs`](node/listen.mjs) is the whole program: it connects again by itself, asks for what it missed and marks it as old. `node node/listen.mjs test` plays real posts without a key. Keep the key on a server: in a web page
+everybody can read it. [Every message](https://ticklisting.com/developers/websocket/)
+
+The typed client in this repository ([CLIENT.md](CLIENT.md)) reads the archive without a key. Its `openStream` still speaks the earlier stream, for keys made before 2 January 2027.
 
 ## For AI assistants: MCP
 
@@ -97,12 +92,12 @@ run for you buys the coin's futures on your Binance, Bybit, OKX, Bitget or Hyper
 
 **Is there a ready-made sniper bot for Upbit listings?** Yes, for exchange listings, not for new tokens on a blockchain. [What it does when Upbit announces a coin](https://ticklisting.com/crypto-listing-bot/)
 
-**How do I get a free alert when Upbit or Binance lists a new coin?** Open [@ticklisting_bot](https://t.me/ticklisting_bot) in Telegram and press Start, or take a free API key. Every listing and delisting comes with the coin's name, 3 seconds
+**How do I get a free alert when Upbit or Binance lists a new coin?** Open [@ticklisting_bot](https://t.me/ticklisting_bot) in Telegram and press Start, or take a free API key for your own program (Upbit now, the others follow). Every listing and delisting comes with the coin's name, 3 seconds
 after Pro. [All the ways to get alerts](https://ticklisting.com/alerts/)
 
 **Can a Telegram group or channel get listing alerts for free?** Yes: add the same bot to the group or channel and choose the exchanges. [How to](https://ticklisting.com/alerts/)
 
-**Is there a WebSocket API for new exchange listings with a free key?** Yes. [The protocol, message by message](https://ticklisting.com/developers/websocket/), [a guide in Python](https://ticklisting.com/crypto-listing-websocket-python/) and [in Node.js](https://ticklisting.com/crypto-listing-websocket-nodejs/)
+**Is there a WebSocket API for new exchange listings with a free key?** Yes, for Upbit now; the other exchanges follow. [The protocol, message by message](https://ticklisting.com/developers/websocket/), [a guide in Python](https://ticklisting.com/crypto-listing-websocket-python/) and [in Node.js](https://ticklisting.com/crypto-listing-websocket-nodejs/)
 
 **How fast does a listing bot have to be?** It is a matter of milliseconds on Upbit. [What each delay costs, measured from single trades](https://ticklisting.com/how-fast-does-a-listing-bot-need-to-be/)
 
